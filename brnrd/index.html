@@ -61,7 +61,7 @@
   }
   nav .wrap { display: flex; align-items: center; gap: 24px; height: 56px; }
   nav .brand { display: flex; align-items: center; flex: none; }
-  nav .brand img { height: 28px; width: auto; display: block; }
+  nav .brand img { height: 24px; width: auto; display: block; }
   nav .links { display: flex; gap: 20px; margin-left: auto; overflow-x: auto; }
   nav .links a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; white-space: nowrap; }
   nav .links a:hover { color: var(--white); }
@@ -70,11 +70,12 @@
   .hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
   .roll {
     position: absolute; inset: 0;
-    background:
-      repeating-linear-gradient(90deg, transparent 0 79px, rgba(0,0,0,0.35) 79px 80px),
-      repeating-linear-gradient(90deg, transparent 0 319px, #161616 319px 321px),
-      repeating-linear-gradient(180deg, var(--row-a) 0 24px, var(--row-b) 24px 48px);
+    background: repeating-linear-gradient(180deg, var(--row-a) 0 24px, var(--row-b) 24px 48px);
   }
+  /* Beat and measure lines are placed by the script on the same grid as the notes,
+     centred on each beat boundary, so notes always sit evenly inside their columns. */
+  .roll .gl { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(0,0,0,0.22); }
+  .roll .gl.m { background: #161616; }
   .roll .note {
     position: absolute; height: 18px; border-radius: 3px;
     background: var(--teal); box-shadow: 0 0 0 1px rgba(0,0,0,0.25) inset;
@@ -190,7 +191,7 @@
 
 <nav>
   <div class="wrap">
-    <a class="brand" href="#top"><img src="media/brnrd-logo.png" width="99" height="28" alt="BRNRD"></a>
+    <a class="brand" href="#top"><img src="media/brnrd-logo.png" width="118" height="24" alt="BRNRD"></a>
     <div class="links">
       <a href="#demo">Demo</a>
       <a href="#try">Try it</a>
@@ -310,32 +311,44 @@
     const roll = document.getElementById('roll');
     const head = document.getElementById('playhead');
     const notes = [];
-    const ROW = 24, COL = 40;
+    const ROW = 24;      // row height (one pitch)
+    const BEAT = 40;     // column width (one beat)
+    const MEASURE = 8;   // beats per thick measure line
+    const GAP = 3;       // space between a note and the lines/rows around it
     let seed = 7;
     const rand = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
     function build() {
-      notes.forEach(n => n.el.remove()); notes.length = 0;
+      roll.querySelectorAll('.gl, .note').forEach(el => el.remove());
+      notes.length = 0;
       const w = roll.clientWidth, h = roll.clientHeight;
       const rows = Math.floor(h / ROW);
-      let x = COL * 2;
-      seed = 7;
-      while (x < w) {
-        const len = [1, 1, 2, 2, 3, 4][Math.floor(rand() * 6)];
-        const row = 1 + Math.floor(rand() * (rows - 2));
+      const beats = Math.ceil(w / BEAT);
+      // Grid lines: 2px wide, centred on each beat boundary.
+      for (let b = 0; b <= beats; b++) {
+        const gl = document.createElement('div');
+        gl.className = b % MEASURE === 0 ? 'gl m' : 'gl';
+        gl.style.left = (b * BEAT - 1) + 'px';
+        roll.insertBefore(gl, head);
+      }
+      // Notes: start on a beat, last whole beats, inset evenly from the lines.
+      const addNote = (b, len, row) => {
         const el = document.createElement('div');
         el.className = 'note';
-        el.style.left = x + 'px';
-        el.style.top = (row * ROW + 3) + 'px';
-        el.style.width = (len * COL - 3) + 'px';
-        roll.appendChild(el);
-        notes.push({ el, x0: x, x1: x + len * COL });
-        if (rand() > 0.6) {
-          const el2 = el.cloneNode();
-          el2.style.top = (((row + 4) % rows) * ROW + 3) + 'px';
-          roll.appendChild(el2);
-          notes.push({ el: el2, x0: x, x1: x + len * COL });
-        }
-        x += len * COL + (rand() > 0.7 ? COL : 0);
+        el.style.left = (b * BEAT + 1 + GAP) + 'px';
+        el.style.width = (len * BEAT - 2 - 2 * GAP) + 'px';
+        el.style.top = (row * ROW + GAP) + 'px';
+        el.style.height = (ROW - 2 * GAP) + 'px';
+        roll.insertBefore(el, head);
+        notes.push({ el, x0: b * BEAT, x1: (b + len) * BEAT });
+      };
+      seed = 7;
+      let b = 2;
+      while (b < beats) {
+        const len = [1, 1, 2, 2, 3, 4][Math.floor(rand() * 6)];
+        const row = 1 + Math.floor(rand() * (rows - 2));
+        addNote(b, len, row);
+        if (rand() > 0.6) addNote(b, len, (row + 4) % rows);
+        b += len + (rand() > 0.7 ? 1 : 0);
       }
     }
     build();
