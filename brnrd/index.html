@@ -76,6 +76,8 @@
      centred on each beat boundary, so notes always sit evenly inside their columns. */
   .roll .gl { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(0,0,0,0.22); }
   .roll .gl.m { background: #161616; }
+  /* every other line (the in-between eighth notes) is fainter and half as thick, like in BRNRD */
+  .roll .gl.e { background: rgba(0,0,0,0.16); transform: scaleX(0.5); }
   .roll .note {
     position: absolute; height: 18px; border-radius: 3px;
     background: var(--teal); box-shadow: 0 0 0 1px rgba(0,0,0,0.25) inset;
@@ -326,7 +328,7 @@
       // Grid lines: 2px wide, centred on each beat boundary.
       for (let b = 0; b <= beats; b++) {
         const gl = document.createElement('div');
-        gl.className = b % MEASURE === 0 ? 'gl m' : 'gl';
+        gl.className = b % MEASURE === 0 ? 'gl m' : b % 2 ? 'gl e' : 'gl';
         gl.style.left = (b * BEAT - 1) + 'px';
         roll.insertBefore(gl, head);
       }
