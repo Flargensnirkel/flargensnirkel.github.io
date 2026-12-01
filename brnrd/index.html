@@ -95,14 +95,14 @@
   .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
   .btn {
     display: inline-flex; align-items: center; gap: 8px;
-    padding: 13px 22px; border-radius: 999px; font-weight: 600; font-size: 15px;
-    text-decoration: none; border: 1px solid transparent; cursor: pointer;
-    font-family: inherit;
+    padding: 13px 22px; border-radius: 4px; font-weight: 600; font-size: 15px;
+    text-decoration: none; border: 0; cursor: pointer; font-family: inherit;
+    /* styled like the notes in BRNRD's piano roll */
+    background: var(--teal); color: var(--teal-ink);
+    box-shadow: 0 0 0 1px rgba(0,0,0,0.25) inset;
+    transition: background .15s;
   }
-  .btn.primary { background: var(--teal); color: var(--teal-ink); }
-  .btn.primary:hover { background: #7fe0e0; }
-  .btn.ghost { border-color: #555; color: var(--white); background: rgba(0,0,0,0.25); }
-  .btn.ghost:hover { border-color: var(--teal); }
+  .btn:hover { background: #7fe0e0; }
 
   section { padding: 88px 0; border-bottom: 1px solid var(--line); }
   section:nth-of-type(even) { background: #232323; }
@@ -118,7 +118,7 @@
   /* graph */
   .tabs { display: flex; gap: 8px; margin-top: 30px; flex-wrap: wrap; }
   .tab {
-    padding: 9px 16px; border-radius: 999px; border: 1px solid #555;
+    padding: 9px 16px; border-radius: 4px; border: 1px solid #555;
     background: transparent; color: var(--muted); font: 500 14px Inter, sans-serif; cursor: pointer;
   }
   .tab[aria-selected="true"] { background: var(--teal); border-color: var(--teal); color: var(--teal-ink); }
@@ -159,14 +159,6 @@
   .bar .fill { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--teal); border-radius: 4px; }
   .times { display: flex; justify-content: space-between; font: 400 12px "JetBrains Mono", monospace; color: var(--muted); margin-top: 8px; }
 
-  /* features */
-  .features { display: grid; gap: 1px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-top: 36px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-  .feature { background: var(--bg); padding: 28px; }
-  section:nth-of-type(even) .feature { background: #232323; }
-  .feature .stat { font: 800 36px Montserrat, sans-serif; color: var(--teal); }
-  .feature h3 { font-size: 18px; font-weight: 700; margin-top: 6px; color: var(--white); }
-  .feature p { color: var(--muted); font-size: 15px; margin: 10px 0 0; }
-
   /* docs */
   .docs { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-top: 36px; }
   .doc {
@@ -202,8 +194,7 @@
       <a href="#demo">Demo</a>
       <a href="#try">Try it</a>
       <a href="#listen">Listen</a>
-      <a class="opt" href="#how">How it works</a>
-      <a href="#read">Read</a>
+      <a href="#how">How it works</a>
     </div>
   </div>
 </nav>
@@ -216,9 +207,9 @@
     <p class="sub">A digital audio workstation built entirely inside the Desmos graphing calculator.</p>
     <p class="by">By Brixton Gauvin · 2026</p>
     <div class="cta">
-      <a class="btn primary" href="#try">Try it live</a>
-      <a class="btn ghost" href="#demo">Watch the demo</a>
-      <a class="btn ghost" href="#listen">Hear a song made with it</a>
+      <a class="btn" href="#try">Try it live</a>
+      <a class="btn" href="#demo">Watch the demo</a>
+      <a class="btn" href="#listen">Hear a song made with it</a>
     </div>
   </div>
 </header>
@@ -229,7 +220,7 @@
   <div class="wrap">
     <span class="label">01 · Video demonstration</span>
     <h2>See it in action</h2>
-    <p class="lede">A two-minute walkthrough of placing notes, editing channels, and playing a song back, all inside a graphing calculator.</p>
+    <p class="lede">Here's a brief walkthrough of BRNRD. I show how notes are placed, how keyframes are edited, and how to listen to the playback.</p>
     <div class="frame">
       <video controls preload="metadata" playsinline poster="media/poster.jpg">
         <source src="media/brnrd-demo.mp4" type="video/mp4">
@@ -242,10 +233,10 @@
 <section id="try">
   <div class="wrap">
     <span class="label">02 · Live graph</span>
-    <h2>Try it yourself</h2>
-    <p class="lede">This is the real program, running live. Start with a blank song, or load the MEGALOVANIA recreation and press play.</p>
+    <h2>Try it out</h2>
+    <p class="lede">Here's the live program for you to try out yourself. You can start with a blank project or load the MEGALOVANIA recreation and press play.</p>
     <div class="tabs" role="tablist">
-      <button class="tab" role="tab" aria-selected="true" data-src="https://www.desmos.com/calculator/3msdkjm4yh?embed" data-link="https://www.desmos.com/calculator/3msdkjm4yh">Blank song</button>
+      <button class="tab" role="tab" aria-selected="true" data-src="https://www.desmos.com/calculator/3msdkjm4yh?embed" data-link="https://www.desmos.com/calculator/3msdkjm4yh">Blank project</button>
       <button class="tab" role="tab" aria-selected="false" data-src="https://www.desmos.com/calculator/lbdhijoz8q?embed" data-link="https://www.desmos.com/calculator/lbdhijoz8q">MEGALOVANIA loaded</button>
     </div>
     <div class="frame graph">
@@ -265,7 +256,7 @@
   <div class="wrap">
     <span class="label">03 · Audio export</span>
     <h2>A song made in BRNRD</h2>
-    <p class="lede">A recreation of MEGALOVANIA (composed by Toby Fox for <em>Undertale</em>), synthesized entirely in BRNRD.</p>
+    <p class="lede">Here's a recreation of MEGALOVANIA (composed by Toby Fox for <em>Undertale</em>), synthesized entirely in BRNRD.</p>
     <div class="player">
       <button class="play" id="playBtn" aria-label="Play">
         <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>
@@ -285,41 +276,19 @@
   <div class="wrap">
     <span class="label">04 · Under the hood</span>
     <h2>How do you build a DAW in a graphing calculator?</h2>
-    <p class="lede">Desmos can only play sine waves, can't take normal keyboard input, and caps every list at 10,000 items. Here's how BRNRD gets around that.</p>
-    <div class="features">
-      <div class="feature"><div class="stat">12</div><h3>Channels, four waveforms</h3><p>Sine, square, sawtooth and triangle, three channels each. A fixed number of channels fixed the static that ruined the first player.</p></div>
-      <div class="feature"><div class="stat">20</div><h3>Overtones per note</h3><p>Desmos only plays sine waves, so the other waveforms are built by stacking 20 overtones on top of each note (additive synthesis).</p></div>
-      <div class="feature"><div class="stat">∿</div><h3>Percussion from noise</h3><p>Like the NES noise channel: random frequencies, re-rolled every frame and shaped per instrument with a decay half-life.</p></div>
-      <div class="feature"><div class="stat">(s, d, p)</div><h3>Notes as 3D points</h3><p>Each note stores start, duration and pitch as a 3D point. Desmos can't plot those in 2D, but it can store them.</p></div>
-      <div class="feature"><div class="stat">3 wks</div><h3>The keyframe system</h3><p>Smooth tempo and per-channel volume changes, interpolated between keyframes while the song plays.</p></div>
-      <div class="feature"><div class="stat">0</div><h3>Keys pressed</h3><p>Everything runs on clicks: piano roll, scrollbars, options menus and a pop-up numpad for typing numbers.</p></div>
-    </div>
-  </div>
-</section>
-
-<section id="read">
-  <div class="wrap">
-    <span class="label">05 · Documents</span>
-    <h2>Read more</h2>
-    <p class="lede">The full story of how BRNRD was designed and built.</p>
+    <p class="lede">In case you'd like to learn more about my development process, here are a few things I wrote while designing and building BRNRD.</p>
     <div class="docs">
       <a class="doc" href="docs/brnrd-design-and-development.pdf" target="_blank" rel="noopener">
         <span class="kind">Paper · PDF · 11 pages</span>
         <h3>Design and Development</h3>
-        <p>The full technical write-up: the music player, sound synthesis, the keyframe system, UI design, and Desmos's limits.</p>
+        <p>Here's an in-depth paper I wrote about the decisions I made and how I implemented certain features like the music player, sound synthesis, the keyframe system, and the UI.</p>
         <span class="go">Read the paper →</span>
       </a>
       <a class="doc" href="docs/brnrd-devlog.pdf" target="_blank" rel="noopener">
         <span class="kind">Devlog · PDF</span>
         <h3>Development Log</h3>
-        <p>How the project grew from an Undertale fight recreation into a full DAW, and the decisions along the way.</p>
+        <p>Read some of the notes I jotted down during development.</p>
         <span class="go">Read the devlog →</span>
-      </a>
-      <a class="doc" href="docs/brnrd-quick-start-guide.pdf" target="_blank" rel="noopener">
-        <span class="kind">Guide · PDF · 1 page</span>
-        <h3>Quick Start Guide</h3>
-        <p>Four steps from a blank grid to hearing your first song.</p>
-        <span class="go">Open the guide →</span>
       </a>
     </div>
   </div>
