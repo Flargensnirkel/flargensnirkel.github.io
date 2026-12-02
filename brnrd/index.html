@@ -127,7 +127,9 @@
   }
   .tab[aria-selected="true"] { background: var(--teal); border-color: var(--teal); color: var(--teal-ink); }
   .graph { margin-top: 16px; aspect-ratio: 16 / 10; min-height: 420px; }
-  .graph iframe { width: 100%; height: 100%; border: 0; display: block; background: #2b2b2b; }
+  .graph iframe, .graph .calc { width: 100%; height: 100%; border: 0; display: block; background: #2b2b2b; }
+  .sound { margin-left: auto; }
+  .sound[aria-pressed="true"] { border-color: var(--teal); color: var(--teal); }
   .note-small { color: var(--muted); font-size: 14px; margin-top: 14px; }
 
   /* steps */
@@ -242,9 +244,9 @@
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" aria-selected="true" data-src="https://www.desmos.com/calculator/3msdkjm4yh?embed" data-link="https://www.desmos.com/calculator/3msdkjm4yh">Blank project</button>
       <button class="tab" role="tab" aria-selected="false" data-src="https://www.desmos.com/calculator/lbdhijoz8q?embed" data-link="https://www.desmos.com/calculator/lbdhijoz8q">MEGALOVANIA loaded</button>
+      <button class="tab sound" id="soundBtn" type="button" aria-pressed="false" hidden>Turn sound on</button>
     </div>
-    <div class="frame graph">
-      <iframe id="graph" src="https://www.desmos.com/calculator/3msdkjm4yh?embed" title="BRNRD running in Desmos" loading="lazy" allow="autoplay"></iframe>    </div>
+    <div class="frame graph" id="graphBox"></div>
     <p class="note-small">Works best on a computer with a mouse. <a id="graphLink" href="https://www.desmos.com/calculator/3msdkjm4yh" target="_blank" rel="noopener">Open full screen on Desmos ↗</a></p>
 
     <div class="steps">
@@ -368,15 +370,85 @@
     requestAnimationFrame(tick);
   })();
 
-  // Graph tabs
-  document.querySelectorAll('.tab').forEach(tab => {
-    tab.addEventListener('click', () => {
-      document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', 'false'));
+  // Live graph. Desmos's "?embed" iframe is always muted and has no unmute button,
+  // so the graph is loaded through the Desmos API, where this page can turn sound on.
+  // If the API can't load, it falls back to the (silent) iframe embed.
+  (() => {
+    const DESMOS_API_KEY = 'd8600f7ecdbe4dcb9ba116d3f54f8411'; // BRNRD's Desmos API key (from desmos.com/my-api)
+    const box = document.getElementById('graphBox');
+    const soundBtn = document.getElementById('soundBtn');
+    const link = document.getElementById('graphLink');
+    const tabs = [...document.querySelectorAll('.tab[role="tab"]')];
+    const states = new Map();
+    let current = tabs[0], calc = null, mode = null, soundOn = false, loadId = 0;
+
+    function useIframe() {
+      mode = 'iframe'; calc = null; soundBtn.hidden = true;
+      box.innerHTML = '';
+      const f = document.createElement('iframe');
+      f.title = 'BRNRD running in Desmos'; f.allow = 'autoplay'; f.src = current.dataset.src;
+      box.appendChild(f);
+    }
+
+    function setSound(on) {
+      soundOn = on;
+      if (calc) calc.updateSettings({ muted: !on });
+      soundBtn.setAttribute('aria-pressed', String(on));
+      soundBtn.textContent = on ? 'Sound on' : 'Turn sound on';
+    }
+
+    async function show(tab) {
+      current = tab;
+      link.href = tab.dataset.link;
+      if (mode === 'iframe') { box.querySelector('iframe').src = tab.dataset.src; return; }
+      if (mode !== 'api') return;
+      const id = ++loadId;
+      try {
+        if (!states.has(tab.dataset.link)) {
+          const r = await fetch(tab.dataset.link, { headers: { Accept: 'application/json' } });
+          if (!r.ok) throw new Error('graph ' + r.status);
+          states.set(tab.dataset.link, (await r.json()).state);
+        }
+        if (id !== loadId) return;
+        calc.setState(states.get(tab.dataset.link));
+        calc.updateSettings({ muted: !soundOn });
+      } catch (e) { useIframe(); }
+    }
+
+    function start() {
+      const s = document.createElement('script');
+      s.src = 'https://www.desmos.com/api/v1.11/calculator.js?apiKey=' + DESMOS_API_KEY;
+      s.onerror = useIframe;
+      s.onload = () => {
+        try {
+          const el = document.createElement('div');
+          el.className = 'calc';
+          box.appendChild(el);
+          calc = Desmos.GraphingCalculator(el, {
+            border: false, lockViewport: true, zoomButtons: false, settingsMenu: false, expressions: false
+          });
+          mode = 'api'; soundBtn.hidden = false;
+          show(current);
+        } catch (e) { useIframe(); }
+      };
+      document.head.appendChild(s);
+    }
+
+    tabs.forEach(tab => tab.addEventListener('click', () => {
+      tabs.forEach(t => t.setAttribute('aria-selected', 'false'));
       tab.setAttribute('aria-selected', 'true');
-      document.getElementById('graph').src = tab.dataset.src;
-      document.getElementById('graphLink').href = tab.dataset.link;
-    });
-  });
+      show(tab);
+    }));
+    soundBtn.addEventListener('click', () => setSound(!soundOn));
+
+    // Load the calculator only once the graph is near the screen.
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(entries => {
+        if (entries.some(e => e.isIntersecting)) { io.disconnect(); start(); }
+      }, { rootMargin: '600px' });
+      io.observe(box);
+    } else start();
+  })();
 
   // Audio player
   (function () {
